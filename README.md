@@ -51,7 +51,7 @@ Default `forge test` (and CI) is green: **3 passed, 3 skipped, 0 failed**.
 
 ## Background
 
-This contract came out of a personal project where I tried to build an autonomous arbitrage bot. Across ~890,000 market observations it never once found a net-profitable opportunity — the edge simply wasn't there for a retail operator. The full write-up: **[link to your postmortem]**.
+This contract came out of a personal project where I tried to build an autonomous arbitrage bot. Across ~890,000 market observations it never once found a net-profitable opportunity — the edge simply wasn't there for a retail operator. The full write-up: **[Why my autonomous trading bot made €0 (with the 890k data points)](https://www.linkedin.com/posts/alvaro-manso-rojas_mont%C3%A9-un-bot-para-ganar-dinero-solo-en-dos-share-7484556919395991552-zoYa)**.
 
 ## License
 
