@@ -37,9 +37,15 @@ contract FlashLoanExecutorForkTest is Test {
     FlashLoanExecutor executor;
 
     function setUp() public {
-        // Pin to a specific block so test runs are deterministic. Replace with
-        // a current archive block at deploy time.
-        // vm.createSelectFork(vm.envString("POLYGON_RPC_URL"), 67_000_000);
+        // If POLYGON_RPC_URL is set, fork Polygon so the fork-dependent tests
+        // run against real infrastructure. Otherwise they skip themselves (see
+        // the block.chainid guard in each), and the unit-level guard tests
+        // still run — so `forge test` is green with or without an RPC.
+        try vm.envString("POLYGON_RPC_URL") returns (string memory rpc) {
+            if (bytes(rpc).length > 0) {
+                vm.createSelectFork(rpc);
+            }
+        } catch {}
         vm.startPrank(owner);
         executor = new FlashLoanExecutor(owner);
         vm.stopPrank();
@@ -55,6 +61,11 @@ contract FlashLoanExecutorForkTest is Test {
     // -----------------------------------------------------------------
 
     function test_ReceiveFlashLoan_Reverts_WhenInitiatorFlagFalse() public {
+        // Needs the real Balancer Vault: only meaningful on a Polygon fork.
+        if (block.chainid != 137) {
+            vm.skip(true);
+            return;
+        }
         // Attacker calls Vault.flashLoan with our executor as recipient,
         // injecting their own userData. The Vault forwards to receiveFlashLoan,
         // which must reject because _isInitiating == false.
@@ -132,6 +143,11 @@ contract FlashLoanExecutorForkTest is Test {
     // -----------------------------------------------------------------
 
     function test_RequestArbitrage_Reverts_WhenNoProfit() public {
+        // Drives the real Balancer Vault + USDC: only meaningful on a fork.
+        if (block.chainid != 137) {
+            vm.skip(true);
+            return;
+        }
         // Empty payloads will revert downstream (V4 will reject the malformed
         // call, or QuickSwap will revert on zero balance). Either way, the
         // outer transaction reverts atomically and no USDC is left in the

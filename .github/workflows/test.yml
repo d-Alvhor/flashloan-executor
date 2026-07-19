@@ -2,7 +2,7 @@ name: test
 
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   pull_request:
 
 jobs:
@@ -16,7 +16,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts
+          forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0
 
       - name: Build
         run: forge build --sizes

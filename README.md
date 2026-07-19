@@ -26,14 +26,21 @@ The contract is written around a small set of explicit invariants, each covered 
 
 ## Tests
 
-Foundry suite covering the guards (initiator guard, caller checks, owner gate, profit guard). The mainnet-fork happy-path is intentionally skipped (it needs a Uniswap V4 pool-imbalancing helper — see inline `vm.skip`).
+Foundry suite covering the security guards, split into two groups:
+
+- **Unit guards** (run everywhere, no fork needed): caller checks on `receiveFlashLoan` / `unlockCallback`, and the owner gate on `requestArbitrage`.
+- **Fork-dependent** (need real Polygon infrastructure): the initiator-spoofing guard and the profit guard drive the actual Balancer Vault, so they **skip automatically unless `POLYGON_RPC_URL` is set** (`block.chainid` check in each). The mainnet-fork happy-path stays skipped pending a Uniswap V4 pool-imbalancing helper.
 
 ```bash
-forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts
+forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.1.0
 forge build
-forge test           # unit + negative guard tests
-# forge test --fork-url $POLYGON_RPC_URL   # for the fork-dependent cases
+forge test                                                 # 3 unit guards pass; fork tests skip
+POLYGON_RPC_URL=https://polygon-rpc.com forge test         # runs the fork tests too
 ```
+
+Default `forge test` (and CI) is green: **3 passed, 3 skipped, 0 failed**.
+
+> The contract is byte-for-byte as extracted. The only adaptation is in the test harness: the fork-dependent cases skip gracefully instead of failing when no RPC is configured.
 
 ## Known limitations (read before reusing)
 
