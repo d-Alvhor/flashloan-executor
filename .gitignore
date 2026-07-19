@@ -1,0 +1,17 @@
+# Foundry
+out/
+cache/
+lib/
+broadcast/
+
+# Env / secrets — never commit
+.env
+.env.*
+*.key
+*.keystore
+keystore/
+wallets/
+
+# OS / editor
+.DS_Store
+*.log

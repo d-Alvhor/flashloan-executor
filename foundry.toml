@@ -1,0 +1,25 @@
+# FlashLoanExecutor — Foundry config
+# Fork-dependent tests: forge test --fork-url $POLYGON_RPC_URL
+
+[profile.default]
+src            = "contracts"
+test           = "test"
+out            = "out"
+libs           = ["lib"]
+solc           = "0.8.20"
+optimizer      = true
+optimizer_runs = 200
+evm_version    = "paris"
+
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+
+[fmt]
+line_length     = 100
+tab_width       = 4
+bracket_spacing = false
+
+[fuzz]
+runs = 256
